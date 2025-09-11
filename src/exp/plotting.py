@@ -114,3 +114,62 @@ def plot_time_series_bar(
 		plt.savefig(save_path, dpi=150)
 	if show:
 		plt.show()
+
+
+def plot_total_biomass_extraction(
+	df: pd.DataFrame,
+	*,
+	show: bool = True,
+	save_path: Optional[str] = None,
+	ymin: Optional[float] = None,
+	ymax: Optional[float] = None,
+) -> None:
+	"""Plot the sum of all domestic material biomass extraction across all countries.
+
+	Expects DF with identifier columns: Country, Category, Flow name, Flow unit
+	and year columns (e.g., 1970..).
+	"""
+	# Filter for biomass category with DMC flow across all countries
+	biomass_extraction = df[
+		(df["Category"] == "Biomass")
+		& (df["Flow name"] == "Domestic Extraction")
+	]
+
+	print(f"Number of lines in biomass_extraction: {len(biomass_extraction)}")
+
+	if biomass_extraction.empty:
+		raise ValueError(
+			"No biomass extraction data found in the dataset"
+		)
+
+	# Get year columns
+	year_cols = [c for c in df.columns if c.isdigit()]
+	years = pd.Index(sorted(map(int, year_cols)))
+
+	# Sum all biomass extraction values across all countries and rows for each year
+	total_values = []
+	for year in years.astype(str):
+		year_data = biomass_extraction[year].astype(float)
+		total_values.append(year_data.sum() / 1_000_000.0)  # Convert to millions of tonnes
+
+	values = pd.Series(total_values, index=years)
+
+	plt.figure(figsize=(12, 6))
+	plt.bar(years, values, color="tab:green")
+	plt.title("Global Total Biomass Domestic Extraction")
+	plt.xlabel("Year")
+	plt.ylabel("Millions of tonnes")
+	plt.grid(True, linestyle=":", alpha=0.6, axis="y")
+
+	plt.ylim(bottom=0, top=100000)
+	# # Apply optional y-axis limits
+	if ymin is not None or ymax is not None:
+		plt.ylim(bottom=ymin, top=ymax)
+	
+
+	plt.tight_layout()
+
+	if save_path:
+		plt.savefig(save_path, dpi=150)
+	if show:
+		plt.show()
