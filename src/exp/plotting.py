@@ -134,6 +134,14 @@ def plot_total_biomass_extraction(
 		(df["Category"] == "Biomass")
 		& (df["Flow name"] == "Domestic Extraction")
 	]
+	
+	# Exclude regional aggregations to avoid double-counting
+	regional_aggregations = [
+		"World", "Asia + Pacific", "Latin America + Caribbean", "Europe", 
+		"North America", "EECCA", "USSR", "Africa", "Middle East", "OECD",
+		"Non-OECD", "EU27", "EU28", "G7", "BRICS", "OECD Total", "Non-OECD Total"
+	]
+	biomass_extraction = biomass_extraction[~biomass_extraction["Country"].isin(regional_aggregations)]
 
 	print(f"Number of lines in biomass_extraction: {len(biomass_extraction)}")
 
