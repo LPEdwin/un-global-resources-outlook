@@ -1,7 +1,7 @@
 [project]
-name = "exp"
+name = "un_global_resources_outlook"
 version = "0.1.0"
-description = "defy exp"
+description = ""
 requires-python = ">=3.13"
 dependencies = [
     "matplotlib>=3.7.0",
